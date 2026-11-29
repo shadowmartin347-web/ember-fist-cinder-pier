@@ -192,9 +192,11 @@ export class Renderer {
       ctx.beginPath(); ctx.arc(cx, top + h * 0.5, w * 0.75, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
     }
     // Name tag under the fighter.
-    ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(20,10,25,0.65)'; ctx.fillRect(cx - 34, ground + 16, 68, 20);
-    ctx.fillStyle = '#fff'; ctx.fillText(f.def.name.toUpperCase(), cx, ground + 31);
+    if (f.tag !== false) {
+      ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(20,10,25,0.65)'; ctx.fillRect(cx - 34, ground + 16, 68, 20);
+      ctx.fillStyle = '#fff'; ctx.fillText(f.def.name.toUpperCase(), cx, ground + 31);
+    }
     ctx.restore();
   }
 
@@ -309,9 +311,9 @@ export class Renderer {
     ctx.fillText('— Clash on Cinder Pier —', 640, 305);
     ctx.font = '20px sans-serif'; ctx.fillStyle = '#ffe9a8';
     ctx.fillText('A two-player fighting game · 4 fighters · 12 moves · best of 3 rounds', 640, 350);
-    ctx.fillStyle = '#1a1026'; rr(ctx, 490, 400, 300, 56, 10); ctx.fill();
-    ctx.strokeStyle = '#ffd76b'; ctx.lineWidth = 3; rr(ctx, 490, 400, 300, 56, 10); ctx.stroke();
-    ctx.font = 'bold 24px sans-serif'; ctx.fillStyle = '#ffe14d';
+    ctx.fillStyle = '#1a1026'; rr(ctx, 460, 400, 360, 56, 10); ctx.fill();
+    ctx.strokeStyle = '#ffd76b'; ctx.lineWidth = 3; rr(ctx, 460, 400, 360, 56, 10); ctx.stroke();
+    ctx.font = 'bold 22px sans-serif'; ctx.fillStyle = '#ffe14d';
     ctx.fillText('PRESS ENTER — 2 PLAYERS', 640, 437);
     ctx.font = '16px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.9)';
     ctx.fillText('P1: A/D move · W jump · S block · F/G/H fight      P2: Arrows · J/K/L fight', 640, 500);
@@ -321,32 +323,32 @@ export class Renderer {
   _select(ctx, engine) {
     ctx.fillStyle = 'rgba(20,8,30,0.55)'; ctx.fillRect(0, 0, 1280, 720);
     ctx.textAlign = 'center';
-    ctx.font = 'bold 54px sans-serif'; ctx.fillStyle = '#fff';
+    ctx.font = 'bold 48px sans-serif'; ctx.fillStyle = '#fff';
     ctx.strokeStyle = '#1a1026'; ctx.lineWidth = 8;
-    ctx.strokeText('CHOOSE YOUR FIGHTER', 640, 110); ctx.fillText('CHOOSE YOUR FIGHTER', 640, 110);
+    ctx.strokeText('CHOOSE YOUR FIGHTER', 640, 152); ctx.fillText('CHOOSE YOUR FIGHTER', 640, 152);
     ctx.font = '18px sans-serif'; ctx.fillStyle = '#ffe9a8';
-    ctx.fillText('P1 picks with 1–4 · P2 picks with 7–0 · ENTER to fight', 640, 142);
+    ctx.fillText('P1 picks with 1–4 · P2 picks with 7–0 · ENTER to fight', 640, 182);
     const cw = 270, gap = 20, x0 = (1280 - (cw * 4 + gap * 3)) / 2;
     FIGHTER_ORDER.forEach((id, i) => {
       const def = fighterById(id);
-      const x = x0 + i * (cw + gap), y = 170, h = 420;
+      const x = x0 + i * (cw + gap), y = 195, h = 405;
       ctx.fillStyle = 'rgba(15,8,25,0.8)'; rr(ctx, x, y, cw, h, 14); ctx.fill();
       ctx.strokeStyle = def.palette.accent; ctx.lineWidth = 4; rr(ctx, x, y, cw, h, 14); ctx.stroke();
-      // Mini portrait: reuse the silhouette at card scale.
-      const fake = { def, x: x + cw / 2, y: y + 250, state: 'idle', stateFrame: 40 + i * 17, facing: 1, meter: i === 1 ? 60 : 0, blocking: false };
+      // Mini portrait: reuse the silhouette at card scale (no name tag — the card has its own).
+      const fake = { def, x: x + cw / 2, y: y + 200, state: 'idle', stateFrame: 40 + i * 17, facing: 1, meter: i === 1 ? 60 : 0, blocking: false, tag: false };
       this._fighter(ctx, fake);
       ctx.font = 'bold 34px sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(def.name.toUpperCase(), x + cw / 2, y + 300);
+      ctx.fillText(def.name.toUpperCase(), x + cw / 2, y + 258);
       ctx.font = 'bold 17px sans-serif'; ctx.fillStyle = def.palette.accent;
-      ctx.fillText(def.title.toUpperCase(), x + cw / 2, y + 328);
+      ctx.fillText(def.title.toUpperCase(), x + cw / 2, y + 284);
       ctx.font = '15px sans-serif'; ctx.fillStyle = '#e8e0f0';
-      this._wrap(ctx, def.desc, x + 18, y + 356, cw - 36, 20);
+      this._wrap(ctx, def.desc, x + 18, y + 310, cw - 36, 20);
       ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#ffe9a8';
-      ctx.fillText(`PWR ${def.stats.power} · SPD ${def.stats.speed} · RNG ${def.stats.range} · HP ${def.stats.health}`, x + cw / 2, y + 396);
+      ctx.fillText(`PWR ${def.stats.power} · SPD ${def.stats.speed} · RNG ${def.stats.range} · HP ${def.stats.health}`, x + cw / 2, y + 352);
       ctx.fillStyle = def.palette.glow;
-      ctx.fillText(`SPECIAL: ${def.special.name}`, x + cw / 2, y + 420 - 8);
+      ctx.fillText(`SPECIAL: ${def.special.name}`, x + cw / 2, y + 374);
       ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.7)';
-      ctx.fillText(i === 0 ? 'P1: [1]' : i === 1 ? 'P1: [2]' : i === 2 ? 'P1: [3]' : 'P1: [4]', x + cw / 2, y + 452 - 8);
+      ctx.fillText(i === 0 ? 'P1: [1]' : i === 1 ? 'P1: [2]' : i === 2 ? 'P1: [3]' : 'P1: [4]', x + cw / 2, y + 396);
     });
     // HUD stays visible on select so the judge sees the full frame.
     this._hud(ctx, engine);

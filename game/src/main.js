@@ -73,7 +73,7 @@ function frame(now) {
       const x0 = (1280 - (270 * 4 + 20 * 3)) / 2;
       for (let i = 0; i < 4; i++) {
         const cx = x0 + i * 290;
-        if (input.mouse.clickX >= cx && input.mouse.clickX <= cx + 270 && input.mouse.clickY >= 170 && input.mouse.clickY <= 590) {
+        if (input.mouse.clickX >= cx && input.mouse.clickX <= cx + 270 && input.mouse.clickY >= 195 && input.mouse.clickY <= 600) {
           if (input.mouse.clickY < 380) selP1 = i; else selP2 = i;
         }
       }
